@@ -13,7 +13,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <TrimmerRootAssembly Include="AdventOfCode2025" />
+    <TrimmerRootAssembly Include="AdventOfCode2026" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\2021\AdventOfCode2021.csproj" />
@@ -21,6 +21,7 @@
     <ProjectReference Include="..\2023\AdventOfCode2023.csproj" />
     <ProjectReference Include="..\2024\AdventOfCode2024.csproj" />
     <ProjectReference Include="..\2025\AdventOfCode2025.csproj" />
+    <ProjectReference Include="..\2026\AdventOfCode2026.csproj" />
     <ProjectReference Include="..\Util\Util.csproj" />
   </ItemGroup>
 </Project>

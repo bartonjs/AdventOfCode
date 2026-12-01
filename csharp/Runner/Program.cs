@@ -10,8 +10,8 @@ namespace AdventOfCode
 {
     internal class Program
     {
-        private const string Year = "2025";
-        private static readonly Type TargetType = typeof(AdventOfCode2025.Day01);
+        private const string Year = "2026";
+        private static readonly Type TargetType = typeof(AdventOfCode2026.Day01);
 
         private static bool s_perfRun;
 
