@@ -69,9 +69,19 @@ namespace AdventOfCode.Util
             return new Point(X, Y - 1);
         }
 
+        public Point North(int offset)
+        {
+            return new Point(X, Y - offset);
+        }
+
         public Point South()
         {
             return new Point(X, Y + 1);
+        }
+
+        public Point South(int offset)
+        {
+            return new Point(X, Y + offset);
         }
 
         public Point West()
@@ -79,9 +89,19 @@ namespace AdventOfCode.Util
             return new Point(X - 1, Y);
         }
 
+        public Point West(int offset)
+        {
+            return new Point(X - offset, Y);
+        }
+
         public Point East()
         {
             return new Point(X + 1, Y);
+        }
+
+        public Point East(int offset)
+        {
+            return new Point(X + offset, Y);
         }
 
         public Point GetNeighbor(char direction)
