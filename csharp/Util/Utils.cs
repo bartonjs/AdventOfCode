@@ -109,6 +109,12 @@ namespace AdventOfCode.Util
             Console.WriteLine(message);
         }
 
+        [Conditional("SAMPLE")]
+        public static void TraceForSample(ReadOnlySpan<char> message)
+        {
+            Console.Out.WriteLine(message);
+        }
+
         public static long Product(this IEnumerable<long> source)
         {
             long product = 1;
