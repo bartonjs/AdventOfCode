@@ -531,6 +531,8 @@ namespace AdventOfCode.Util
             _data.Add(row0);
         }
 
+        public ref T this[int x, int y] => ref _data[y][x];
+
         public override ref T this[Point point] => ref _data[point.Y][point.X];
 
         public override bool ContainsPoint(Point point)
@@ -589,7 +591,7 @@ namespace AdventOfCode.Util
             return builder.ToString();
         }
 
-        public override Plane<T> Clone()
+        public override DynamicPlane<T> Clone()
         {
             DynamicPlane<T> clone = new(_width, _data.Count);
 
@@ -607,6 +609,19 @@ namespace AdventOfCode.Util
             {
                 yield return arr;
             }
+        }
+
+        public bool Any(T elem)
+        {
+            foreach (T[] arr in _data)
+            {
+                if (Array.IndexOf(arr, elem) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 
