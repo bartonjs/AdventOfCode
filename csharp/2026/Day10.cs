@@ -197,8 +197,41 @@ namespace AdventOfCode2026
                 List<Point> orderedRobots = robots.OrderBy(p => p.X).ThenBy(p => p.Y).ToList();
                 List<Point> orderedShelters = shelters.OrderBy(p => p.X).ThenBy(p => p.Y).ToList();
 
+                // Precompute, for each shelter, the shortest distance from every
+                // reachable cell to that shelter.
+                //
+                // Takes advantage of the fact that no point can reach two shelters.
+
+                Dictionary<Point, int> shelterDistances = new();
+
+                for (int i = 0; i < orderedShelters.Count; i++)
+                {
+                    Dictionary<Point, int> localDistances = Pathing.DijkstraCosts(
+                        plane,
+                        orderedShelters[i],
+                        static (p, world) =>
+                        {
+                            List<(Point, int)> ret = new();
+
+                            foreach (Point candidate in p.GetCardinalNeighbors())
+                            {
+                                if (world[candidate] != '#')
+                                {
+                                    ret.Add((candidate, 1));
+                                }
+                            }
+
+                            return ret;
+                        });
+
+                    foreach (var kvp in localDistances)
+                    {
+                        shelterDistances.Add(kvp.Key, kvp.Value);
+                    }
+                }
+
                 long pathScore = Pathing.AStar(
-                    plane,
+                    (Plane: plane, Distances: shelterDistances),
                     new PointSet(orderedRobots),
                     new PointSet(orderedShelters),
                     Neighbors,
@@ -208,7 +241,8 @@ namespace AdventOfCode2026
 
                         for (int i = 0; i < candidate.Count; i++)
                         {
-                            int thisSolve = SimpleAStar(world, candidate[i], end[i]);
+                            int thisSolve = world.Distances[candidate[i]];
+
                             minCost = int.Max(minCost, thisSolve);
                         }
 
@@ -216,10 +250,13 @@ namespace AdventOfCode2026
                     });
 
                 Console.WriteLine($"Finished part with pathLen {pathScore}");
+
                 ret *= pathScore;
             }
 
-            static IEnumerable<(PointSet Neighbor, int Cost)> Neighbors(PointSet from, DynamicPlane<char> world)
+            static IEnumerable<(PointSet Neighbor, int Cost)> Neighbors(
+                PointSet from,
+                (DynamicPlane<char> Plane, Dictionary<Point, int> Distances) world)
             {
                 PointSet next = from.Clone();
 
@@ -231,7 +268,7 @@ namespace AdventOfCode2026
                     {
                         Point moved = next[i].GetNeighbor(direction);
 
-                        if (world[moved] != '#')
+                        if (world.Plane[moved] != '#')
                         {
                             next[i] = moved;
                             anyMoved = true;
