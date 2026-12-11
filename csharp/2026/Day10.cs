@@ -64,19 +64,25 @@ namespace AdventOfCode2026
                 {
                     orderedShelters.MoveNext();
 
-                    long pathScore = Pathing.AStar(
-                        plane,
-                        orderedRobots.Current,
-                        orderedShelters.Current,
-                        Neighbors,
-                        static (candidate, end, world) => candidate.ManhattanDistance(end));
-
+                    long pathScore = SimpleAStar(plane, orderedRobots.Current, orderedShelters.Current);
 
                     planeScore += pathScore;
                 }
 
                 ret *= planeScore;
             }
+
+            Console.WriteLine(ret);
+        }
+
+        private static int SimpleAStar(DynamicPlane<char> world, Point from, Point to)
+        {
+            return Pathing.AStar(
+                world,
+                from,
+                to,
+                Neighbors,
+                static (candidate, end, world) => candidate.ManhattanDistance(end));
 
             static IEnumerable<(Point Neighbor, int Cost)> Neighbors(Point from, DynamicPlane<char> world)
             {
@@ -88,8 +94,6 @@ namespace AdventOfCode2026
                     }
                 }
             }
-
-            Console.WriteLine(ret);
         }
 
         private struct PointSet : IEquatable<PointSet>
@@ -200,14 +204,15 @@ namespace AdventOfCode2026
                     Neighbors,
                     static (candidate, end, world) =>
                     {
-                        int sum = int.MaxValue;
+                        int minCost = 0;
 
                         for (int i = 0; i < candidate.Count; i++)
                         {
-                            sum = int.Max(sum, candidate[i].ManhattanDistance(end[i]));
+                            int thisSolve = SimpleAStar(world, candidate[i], end[i]);
+                            minCost = int.Max(minCost, thisSolve);
                         }
 
-                        return sum;
+                        return minCost;
                     });
 
                 Console.WriteLine($"Finished part with pathLen {pathScore}");
