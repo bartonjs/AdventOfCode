@@ -44,6 +44,14 @@ namespace AdventOfCode.Util
 
             while (openSet.TryDequeue(out TPosition current, out TCost dequeuedEstimate))
             {
+                // Stale entry: a better estimate was already enqueued for this
+                // node since this one was added, so skip it.
+                if (fScore.TryGetValue(current, out TCost bestKnownEstimate) &&
+                    dequeuedEstimate > bestKnownEstimate)
+                {
+                    continue;
+                }
+
                 if (allPaths)
                 {
                     if (dequeuedEstimate > bestCost)
@@ -68,7 +76,6 @@ namespace AdventOfCode.Util
                     }
                 }
 
-                fScore.Remove(current);
                 TCost currentScore = gScore[current];
 
                 foreach ((TPosition neighbor, TCost cost) in neighbors(current, world))
@@ -118,15 +125,10 @@ namespace AdventOfCode.Util
                         ref TCost currentEstimate =
                             ref CollectionsMarshal.GetValueRefOrAddDefault(fScore, neighbor, out exists);
 
-                        if (!exists)
+                        if (!exists || currentEstimate > estimatedCost)
                         {
                             currentEstimate = estimatedCost;
                             openSet.Enqueue(neighbor, estimatedCost);
-                        }
-                        else if (currentEstimate > estimatedCost)
-                        {
-                            currentEstimate = estimatedCost;
-                            ChangePriority(openSet, neighbor, estimatedCost);
                         }
                     }
                 }
